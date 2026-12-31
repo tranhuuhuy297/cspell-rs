@@ -32,6 +32,7 @@ mod trie;
 mod uni;
 mod validate;
 mod weights;
+mod yaml;
 
 use anyhow::Result;
 use std::ffi::OsString;

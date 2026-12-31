@@ -214,7 +214,7 @@ The configuration can name two files to write: the cache and the report. Both ha
 
 In VS Code, `cspell-rs.path` from the settings of a project is only used in trusted workspaces.
 
-`vendor/regress` is a copy of the crate with the step limit added. YAML is read with `serde_yaml_ng`, which builds on `unsafe-libyaml`; that crate is no longer maintained (RUSTSEC-2024-0449).
+`vendor/regress` is a copy of the crate with the step limit added. YAML is read with `saphyr-parser`, which has no unsafe code; aliases in a YAML file can add at most 64 MB.
 
 ## Not supported
 

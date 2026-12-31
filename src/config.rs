@@ -177,16 +177,6 @@ fn strip_jsonc(text: &str) -> Cow<'_, str> {
     Cow::Owned(String::from_utf8(out).unwrap())
 }
 
-/// The YAML parser needs very long for thousands of nested values.
-fn too_deep(text: &str) -> bool {
-    let mut depth = 0i32;
-    let flow = text.bytes().any(|b| {
-        depth += matches!(b, b'[' | b'{') as i32 - matches!(b, b']' | b'}') as i32;
-        depth > 500
-    });
-    flow || text.lines().any(|l| l.split_ascii_whitespace().take_while(|w| matches!(*w, "-" | "?" | ":")).count() > 500)
-}
-
 fn read_value(path: &Path) -> Result<Value> {
     parse_text(path, &read_text(path)?)
 }
@@ -219,8 +209,7 @@ pub fn parse_any(path: &Path, text: &str) -> Result<Value> {
     let ext = path.extension().unwrap_or_default().to_string_lossy().to_lowercase();
     let text = text.trim_start_matches('\u{feff}');
     Ok(match ext.as_str() {
-        "yaml" | "yml" if too_deep(text) => bail!("Too many nested values"),
-        "yaml" | "yml" => serde_yaml_ng::from_str(text)?,
+        "yaml" | "yml" => crate::yaml::parse(text)?,
         "toml" => serde_json::to_value(toml::from_str::<toml::Table>(text)?)?,
         _ => serde_json::from_str(&strip_jsonc(text))?,
     })

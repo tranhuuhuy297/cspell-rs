@@ -4,6 +4,9 @@
 
 - npm package: `npx cspell-rs .`
 - VS Code extension: icon, description
+- Security: a small `cspell.yaml` that repeats a long text with aliases could fill the memory; there is a limit now. YAML is read without unsafe code
+- YAML is read like in cspell in more cases, for example numbers with a leading zero and files with several documents
+- Very long identifiers are split much faster (#5, by Pybsama)
 - The tests also run on macOS with an Intel processor
 
 ## 0.1.0
