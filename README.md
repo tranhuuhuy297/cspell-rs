@@ -198,6 +198,8 @@ A single "word" of 100 KB or more, joined with `_`, stays as slow as in cspell.
 
 ## Security
 
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
 The program reads configuration, dictionaries and `.gitignore` files of projects that may not be trusted. It starts no other program and has no network access; only `--allow-js` lets it start Node.js for the configuration and reporters of the project. The language server never does.
 
 These limits keep a project from blocking the program:
