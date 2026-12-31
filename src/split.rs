@@ -152,6 +152,7 @@ struct Candidate {
     cost: usize,
     /// Expected cost, doubled to stay an integer.
     expected: usize,
+    propagated: u32,
     text: u32,
 }
 
@@ -294,7 +295,7 @@ pub fn split(segment: &str, start: usize, end: usize, valid: &mut dyn FnMut(usiz
                 None => (max, 2 * (cost + max - i)),
                 Some((s, e)) => (e as usize, (2 * cost + (s as usize).wrapping_sub(i)).wrapping_add(2 * (max - e as usize))),
             };
-            cands.push(Candidate { parent, i, j, bi, bs, pair, cost, expected, text: NONE });
+            cands.push(Candidate { parent, i, j, bi, bs, pair, cost, expected, propagated: NONE, text: NONE });
             let id = (cands.len() - 1) as u32;
             heap.push(id, &|a, b| less_eq(cands, a, b));
         }
@@ -302,26 +303,38 @@ pub fn split(segment: &str, start: usize, end: usize, valid: &mut dyn FnMut(usiz
     };
     make(&mut cands, &mut heap, NONE, 1, 0, 0, 0);
 
-    // Records the path that ends with this candidate and returns its first node.
-    let add_paths = |cands: &[Candidate], pieces: &[Piece], paths: &mut Vec<PathNode>, known: &mut Vec<u32>, last: Candidate| -> u32 {
-        let mut path = known[last.j];
-        let mut can = Some(last);
-        while let Some(c) = can {
-            let existing = known[c.j];
-            if existing != NONE && path != NONE && paths[existing as usize].cost <= paths[path as usize].cost {
-                path = existing;
-            }
+    // Walk back to the root, remembering the cheapest suffix at each position.
+    // The last path ID stored in known changes whenever any suffix improves.
+    let mut revision = 0;
+    let mut add_paths = |cands: &mut [Candidate], pieces: &[Piece], paths: &mut Vec<PathNode>, known: &mut [u32], mut c: Candidate| {
+        let mut path = known[c.j];
+        loop {
             let nc = if c.text == NONE { 0 } else { penalty(&pieces[c.text as usize]) };
             let cost = nc + if path == NONE { 0 } else { paths[path as usize].cost };
             paths.push(PathNode { next: path, cost, text: c.text });
             let id = (paths.len() - 1) as u32;
             if known[c.i] == NONE || paths[known[c.i] as usize].cost > cost {
                 known[c.i] = id;
+                revision = id;
             }
-            path = id;
-            can = (c.parent != NONE).then(|| cands[c.parent as usize]);
+            if c.parent == NONE {
+                return Some(id);
+            }
+            let parent = &mut cands[c.parent as usize];
+            let existing = known[parent.j];
+            path = if existing != NONE && paths[existing as usize].cost <= cost {
+                // The same prefix joined to the same known suffix would rebuild
+                // the same path. Keep the first result, including its tie order.
+                if parent.propagated == revision {
+                    return None;
+                }
+                parent.propagated = revision;
+                existing
+            } else {
+                id
+            };
+            c = *parent;
         }
-        path
     };
 
     let mut max_cost = whole_cost + 1;
@@ -353,11 +366,11 @@ pub fn split(segment: &str, start: usize, end: usize, valid: &mut dyn FnMut(usiz
             if best.cost >= max_cost {
                 continue;
             }
-            if parent_path != NONE {
-                let f = add_paths(&cands, &pieces, &mut paths, &mut known, best);
-                if better(&paths, f, best_path) {
-                    best_path = f;
-                }
+            if parent_path != NONE
+                && let Some(f) = add_paths(&mut cands, &pieces, &mut paths, &mut known, best)
+                && better(&paths, f, best_path)
+            {
+                best_path = f;
             }
             let parent = if best.text != NONE { id } else { best.parent };
             make(&mut cands, &mut heap, parent, j, best.bi + 1, best.bs, best.cost);
@@ -376,8 +389,9 @@ pub fn split(segment: &str, start: usize, end: usize, valid: &mut dyn FnMut(usiz
                     can = cands[best.parent as usize];
                 }
                 can.j = max;
-                let f = add_paths(&cands, &pieces, &mut paths, &mut known, can);
-                if better(&paths, f, best_path) {
+                if let Some(f) = add_paths(&mut cands, &pieces, &mut paths, &mut known, can)
+                    && better(&paths, f, best_path)
+                {
                     best_path = f;
                 }
             }
@@ -398,4 +412,27 @@ pub fn split(segment: &str, start: usize, end: usize, valid: &mut dyn FnMut(usiz
         result = vec![whole];
     }
     result.into_iter().map(|r| pieces[r as usize].clone()).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cheaper_suffix_revisits_a_shared_prefix() {
+        let word = "new_fooBar_wrong";
+        let pieces = split(word, 0, word.len(), &mut |_, text| text == "fooBar");
+        let parts: Vec<_> = pieces.iter().map(|p| (p.text.as_str(), p.found)).collect();
+        assert_eq!(parts, [("new", false), ("fooBar", true), ("wrong", false)]);
+    }
+
+    #[test]
+    fn long_identifier_keeps_each_unknown_word() {
+        let word = "abcxy_".repeat(17_000);
+        let pieces = split(&word, 0, word.len(), &mut |_, _| false);
+        assert_eq!(pieces.len(), 17_000);
+        for (i, p) in pieces.iter().enumerate() {
+            assert_eq!((p.start, p.end, p.text.as_str(), p.found), (6 * i, 6 * i + 5, "abcxy", false));
+        }
+    }
 }
