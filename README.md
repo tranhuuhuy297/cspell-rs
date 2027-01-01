@@ -1,6 +1,6 @@
 # cspell-rs
 
-A spell checker CLI in Rust that reads your existing `cspell.json` and prints the same output as [cspell](https://github.com/streetsidesoftware/cspell) 10.7.0. One binary, no Node.js. It is also a language server, with an extension for VS Code.
+A spell checker CLI in Rust that reads your existing `cspell.json` and prints the same output as [cspell](https://github.com/streetsidesoftware/cspell) 10.7.0. One binary, no Node.js. It is also a language server, with an [extension for VS Code](https://marketplace.visualstudio.com/items?itemName=tranhuuhuy297.cspell-rs).
 
 This is an independent project, not made or endorsed by the authors of cspell.
 
@@ -97,11 +97,13 @@ The cache is used while the file, the options, the program, the configuration fi
 
 ## VS Code
 
-Download the `.vsix` file for your system from the [latest release](https://github.com/tranhuuhuy297/cspell-rs/releases/latest) and install it; the program is inside:
+Install [cspell-rs from the Marketplace](https://marketplace.visualstudio.com/items?itemName=tranhuuhuy297.cspell-rs); the program is inside:
 
 ```bash
-code --install-extension <file>
+code --install-extension tranhuuhuy297.cspell-rs
 ```
+
+For editors without the Marketplace, the [latest release](https://github.com/tranhuuhuy297/cspell-rs/releases/latest) has a `.vsix` file for each system.
 
 To build the file yourself:
 
