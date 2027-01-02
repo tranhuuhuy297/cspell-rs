@@ -29,7 +29,8 @@ The README has a table of the source files. For a larger change, open an issue f
 
 1. Set the version in `Cargo.toml` and `editors/vscode/package.json`, run `cargo build`, and describe the changes in `CHANGELOG.md`.
 2. Push a tag `v<version>`. The workflow tests and builds everything and makes a draft of the release; publish it by hand.
-3. Publish the npm packages of that run, the ones of the systems first:
+3. Move the tag of the action to the release: `git tag -f v0 v<version> && git push -f origin v0`.
+4. Publish the npm packages of that run, the ones of the systems first:
 
    ```bash
    gh run download <run> --pattern 'npm-*' --dir npm-packages
@@ -39,4 +40,4 @@ The README has a table of the source files. For a larger change, open an issue f
    for f in npm-packages/*/cspell-rs-{darwin,linux,win32}-*.tgz npm-packages/*/cspell-rs-[0-9]*.tgz; do npm publish "$f"; done
    ```
 
-4. Publish the `.vsix` files of the release: `npx vsce publish --packagePath *.vsix` for the Marketplace, `npx ovsx publish *.vsix` for Open VSX.
+5. Publish the `.vsix` files of the release: `npx vsce publish --packagePath *.vsix` for the Marketplace, `npx ovsx publish *.vsix` for Open VSX.

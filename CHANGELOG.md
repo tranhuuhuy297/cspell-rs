@@ -1,5 +1,9 @@
 # Changelog
 
+## Next
+
+- Action for GitHub
+
 ## 0.1.1
 
 - Security: a small `cspell.yaml` that repeats a long text with aliases could fill the memory; there is a limit now. YAML is read without unsafe code

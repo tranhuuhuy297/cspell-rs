@@ -65,7 +65,24 @@ Reporters of the project (`--reporter ./my-reporter.mjs`, or `reporters` in the 
 
 ## In CI
 
-Keep results between runs; only changed files are checked again:
+On GitHub, for runners with Linux, macOS or Windows:
+
+```yaml
+- uses: actions/checkout@v7
+- uses: tranhuuhuy297/cspell-rs@v0
+```
+
+The step downloads the released program, compares it with `SHA256SUMS`, checks all files and marks unknown words in the pull request. Files and options go into `args`; later steps can start `cspell-rs` themselves:
+
+```yaml
+- uses: tranhuuhuy297/cspell-rs@v0
+  with:
+    args: "**/*.md --show-suggestions"
+```
+
+`v0` moves with each release. To stay at one version, use the full commit SHA instead of `v0`.
+
+Elsewhere, keep results between runs; only changed files are checked again:
 
 ```bash
 cspell-rs --cache --cache-location .cache/cspell --no-progress .
@@ -285,6 +302,7 @@ node tools/licences.mjs > THIRD-PARTY.txt
 | `tests/cache.rs` | when cached results are used, places that are never written |
 | `editors/vscode` | extension for VS Code |
 | `npm` | npm packages with the programs |
+| `action.yml`, `tools/action.sh` | action for GitHub |
 
 ## Licence
 
