@@ -40,9 +40,3 @@ jobs:
         shell: bash
         env:
           OUTCOME: ${{ steps.fails.outcome }}
-      # Temporary: an unknown word has to show up as an annotation.
-      - run: mkdir docs && printf 'good\nsay helllo\n' > docs/a.md
-        shell: bash
-      - uses: ./
-        continue-on-error: true
-        with: { version: latest, args: 'docs/*.md' }
