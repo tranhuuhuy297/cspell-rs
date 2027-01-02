@@ -1,0 +1,19 @@
+name: cspell-rs
+description: Check spelling with the configuration and the results of cspell, without Node.js
+author: tranhuuhuy297
+branding: { icon: check-circle, color: blue }
+inputs:
+  args:
+    description: Files, globs and options of cspell-rs, separated by spaces or line breaks; quotes have no meaning
+    default: .
+  version:
+    description: Release to install, such as 0.1.1 or latest; the one that belongs to this version of the action if empty
+    default: ''
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: bash "$GITHUB_ACTION_PATH/tools/action.sh"
+      env:
+        CSPELL_RS_ARGS: ${{ inputs.args }}
+        CSPELL_RS_VERSION: ${{ inputs.version }}
