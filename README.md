@@ -265,11 +265,13 @@ CSPELL=/path/to/node_modules/cspell/bin.mjs cargo test --test compat
 
 `tests/expected-windows` holds the output that is different on Windows. The workflow `Record cspell on Windows` makes it again; it also compares both programs on real projects there.
 
-Update the bundled dictionaries and default settings:
+Move to the newest cspell. This updates the bundled dictionaries, the default settings and the expected output, and reports what is different:
 
 ```bash
-node tools/extract.mjs /path/to/node_modules assets
+node tools/follow.mjs
 ```
+
+The workflow `Follow cspell` does the same every week, without changing the repository, and opens an issue when something is different.
 
 Update the licences after a change of the dependencies:
 
