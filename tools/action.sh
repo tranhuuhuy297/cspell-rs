@@ -25,13 +25,15 @@ if [ "$version" = latest ]; then from=$from/latest/download; else from=$from/dow
 name=cspell-rs-$target
 dir=$(mktemp -d "${RUNNER_TEMP//\\//}/cspell-rs.XXXXXX")
 for file in "$name.$pack" SHA256SUMS; do
-  curl -fsSL --proto '=https' --retry 3 -o "$dir/$file" "$from/$file" || fail "cannot download $from/$file"
+  curl -fsSL --proto '=https' --retry 3 --connect-timeout 30 --max-time 300 -o "$dir/$file" "$from/$file" || fail "cannot download $from/$file"
 done
 sum() { if command -v sha256sum > /dev/null; then sha256sum; else shasum -a 256; fi; }
 want=$(awk -v file="$name.$pack" '$2 == file { print $1 }' "$dir/SHA256SUMS")
 have=$(sum < "$dir/$name.$pack" | cut -d ' ' -f 1)
 [ -n "$want" ] && [ "$want" = "$have" ] || fail "$name.$pack does not have the expected SHA-256"
-if [ "$pack" = zip ]; then unzip -q "$dir/$name.zip" -d "$dir"; else tar -xzf "$dir/$name.tar.gz" -C "$dir"; fi
+# Git Bash has no unzip; the tar of Windows reads .zip files.
+if [ "$pack" = zip ]; then tar=${SYSTEMROOT:-C:/Windows}/System32/tar.exe; else tar=tar; fi
+"$tar" -xf "$dir/$name.$pack" -C "$dir"
 
 # Later steps of the job can start the program too.
 bin=$dir/$name
