@@ -1,0 +1,52 @@
+name: Follow cspell
+# Every week: compares with the newest cspell and opens an issue when something is different.
+on:
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version of cspell; the newest one if empty
+permissions: {}
+jobs:
+  # Runs code from npm and from other projects, so it may only read.
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: |
+          mkdir ../projects && cd ../projects
+          for r in django/django gin-gonic/gin jestjs/jest pallets/flask prettier/prettier typescript-eslint/typescript-eslint vitejs/vite vuejs/core; do
+            git clone -q --depth 1 "https://github.com/$r" "${r#*/}"
+          done
+      - run: node tools/follow.mjs "$VERSION" ../projects
+        env:
+          VERSION: ${{ inputs.version }}
+      - run: if [ -f target/follow/report.md ]; then cat target/follow/report.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report
+          path: target/follow/report.md
+          if-no-files-found: ignore
+  issue:
+    needs: compare
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { pattern: report, path: out, merge-multiple: true }
+      # One open issue; later runs change its text.
+      - run: |
+          [ -f out/report.md ] || { echo 'nothing is different'; exit; }
+          title='Newer cspell: what is different'
+          open=$(gh issue list --state open --app github-actions --limit 100 --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
+          if [ -n "$open" ]; then gh issue edit "$open" --body-file out/report.md; else gh issue create --title "$title" --body-file out/report.md; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
