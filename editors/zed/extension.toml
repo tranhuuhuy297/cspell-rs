@@ -1,0 +1,17 @@
+id = "cspell-rs"
+name = "cspell-rs"
+version = "0.0.1"
+schema_version = 1
+authors = ["tranhuuhuy297"]
+description = "Check spelling with the configuration and the results of cspell, without Node.js"
+repository = "https://github.com/tranhuuhuy297/cspell-rs"
+
+[language_servers.cspell-rs]
+name = "cspell-rs"
+# Zed has no way to say "all languages".
+languages = [
+  "Astro", "C", "C++", "CSharp", "CSS", "Dart", "Dockerfile", "Elixir", "Git Commit", "Go", "HTML", "Java",
+  "JavaScript", "JSON", "JSONC", "Kotlin", "LaTeX", "Lua", "Makefile", "Markdown", "PHP", "Plain Text",
+  "Python", "Ruby", "Rust", "SCSS", "Shell Script", "SQL", "Svelte", "Swift", "Terraform", "TOML", "TSX",
+  "TypeScript", "Vue.js", "YAML", "Zig",
+]
