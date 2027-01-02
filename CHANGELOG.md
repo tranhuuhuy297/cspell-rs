@@ -1,8 +1,9 @@
 # Changelog
 
-## Next
+## 0.1.2
 
 - Action for GitHub
+- The program and the extension for VS Code are the same as in 0.1.1
 
 ## 0.1.1
 
