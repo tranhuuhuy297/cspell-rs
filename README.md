@@ -130,9 +130,54 @@ cd editors/vscode && npm install && npm run package
 
 Settings and features are in [editors/vscode/README.md](editors/vscode/README.md).
 
-Other editors can start the server with `cspell-rs lsp` (standard input and output). It supports incremental changes, diagnostics, quick fixes, several workspace folders, and reloads the configuration when files change.
+## Other editors
 
-Files are selected as by `cspell` without arguments: `files`, `ignorePaths` and `useGitignore` apply, relative to the workspace folder.
+Install the program first, so that the editor finds `cspell-rs` in the `PATH`. Files are selected as by `cspell` without arguments: `files`, `ignorePaths` and `useGitignore` apply, relative to the folder of the project.
+
+### Neovim
+
+For Neovim 0.11 or newer, in `init.lua`:
+
+```lua
+vim.lsp.config('cspell_rs', {
+  cmd = { 'cspell-rs', 'lsp' },
+  root_markers = { '.git', 'cspell.json' },
+})
+vim.lsp.enable('cspell_rs')
+vim.diagnostic.config({ virtual_text = true })
+```
+
+It checks all file types. `gra` on a word shows the quick fixes: close words, and adding the word to the configuration. The last line shows the messages next to the text. On Linux, Neovim only notices changes of `cspell.json` that are saved in Neovim.
+
+### Helix
+
+In `languages.toml`, next to `config.toml`:
+
+```toml
+[language-server.cspell-rs]
+command = "cspell-rs"
+args = ["lsp"]
+
+[[language]]
+name = "markdown"
+language-servers = ["marksman", "markdown-oxide", "cspell-rs"]
+
+[[language]]
+name = "typescript"
+language-servers = ["typescript-language-server", "cspell-rs"]
+```
+
+Every language needs its own entry. The list replaces the one of Helix, so repeat the servers that `hx --health <language>` shows. `Space` `a` on a word shows the quick fixes. Helix only notices changes of `cspell.json` that are saved in Helix; after others, use `:lsp-restart`.
+
+### Zed
+
+Zed starts language servers only through extensions. A small one is in this repository, not in the list of Zed yet. With [Rust](https://rustup.rs) installed, clone the repository, run `zed: install dev extension` from the command palette and choose the folder `editors/zed`.
+
+It checks the languages listed in [extension.toml](editors/zed/extension.toml).
+
+### Others
+
+Start `cspell-rs lsp`; it talks over standard input and output. It supports incremental changes, diagnostics, quick fixes, several workspace folders, and reloads the configuration when files change. As initialization options it takes `diagnosticLevel` and `numSuggestions`, with the values of the [settings for VS Code](editors/vscode/README.md).
 
 ## Compatibility
 
@@ -303,6 +348,7 @@ node tools/licences.mjs > THIRD-PARTY.txt
 | `tests/own.rs` | what cspell does not do: programs need permission, files keep their layout |
 | `tests/cache.rs` | when cached results are used, places that are never written |
 | `editors/vscode` | extension for VS Code |
+| `editors/zed` | extension for Zed; starts the installed program |
 | `npm` | npm packages with the programs |
 | `action.yml`, `tools/action.sh` | action for GitHub |
 
