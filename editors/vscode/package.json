@@ -2,7 +2,7 @@
   "name": "cspell-rs",
   "displayName": "cspell-rs",
   "description": "Fast spell checker for code. Reads the cspell configuration of the project and reports the same words as cspell. No Node.js needed.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "tranhuuhuy297",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/tranhuuhuy297/cspell-rs.git", "directory": "editors/vscode" },
